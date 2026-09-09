@@ -128,19 +128,22 @@ function shareCalendarHtml(year, bookings){
 
 function shareAgendaHtml(year){
   const bk=BOOKINGS
-    .filter(b=>!b.isOwner&&(b.arrDate.getFullYear()===year||b.depDate.getFullYear()===year))
+    .filter(b=>b.arrDate.getFullYear()===year||b.depDate.getFullYear()===year)
     .sort((a,b)=>a.arrDate-b.arrDate);
-  if(!bk.length) return shareWrapHtml('<p style="color:#888">Aucun s\u00e9jour locataire pour '+year+'.</p>','Planning '+year);
+  if(!bk.length) return shareWrapHtml('<p style="color:#888">Aucun s\u00e9jour pour '+year+'.</p>','Planning '+year);
   const fmtS=d=>d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
-  const rows=bk.map((b,i)=>
-    '<tr style="background:'+(i%2?'#fff':'#fafafa')+'">'+
-    '<td style="padding:9px 11px;font-size:14px;font-weight:700;color:#333;text-transform:capitalize;border-bottom:1px solid #eee">'+b.name+'</td>'+
+  const rows=bk.map((b,i)=>{
+    const bg=b.isOwner?'#f0fdf4':(i%2?'#fff':'#fafafa');
+    const icon=b.isOwner?'\uD83C\uDFE1 ':'\uD83D\uDC64 ';
+    const nameCol=b.isOwner?'#2a7a6a':'#333';
+    return '<tr style="background:'+bg+'">'+
+    '<td style="padding:9px 11px;font-size:14px;font-weight:700;color:'+nameCol+';text-transform:capitalize;border-bottom:1px solid #eee">'+icon+b.name+'</td>'+
     '<td style="padding:9px 11px;font-size:13px;color:#555;border-bottom:1px solid #eee">'+fmtS(b.arrDate)+'</td>'+
     '<td style="padding:9px 11px;font-size:13px;color:#555;border-bottom:1px solid #eee">'+fmtS(b.depDate)+'</td>'+
     '<td style="padding:9px 11px;font-size:13px;color:#555;border-bottom:1px solid #eee;text-align:center">'+b.nights+' n</td>'+
-    '<td style="padding:9px 11px;font-size:13px;color:#555;border-bottom:1px solid #eee;text-align:center">'+b.vis+' p</td>'+
-    '</tr>'
-  ).join('');
+    '<td style="padding:9px 11px;font-size:13px;color:#555;border-bottom:1px solid #eee;text-align:center">'+(b.isOwner?'--':b.vis+' p')+'</td>'+
+    '</tr>';
+  }).join('');
   const body=
     '<p style="margin:0 0 4px;font-size:20px;font-weight:700;color:#333">Planning '+year+'</p>'+
     '<p style="margin:0 0 22px;font-size:13px;color:#888">'+bk.length+' s\u00e9jour'+(bk.length>1?'s':'')+' -- sans les prix</p>'+
@@ -161,16 +164,25 @@ function shareAgendaHtml(year){
 // ---- Format texte court pour WhatsApp/SMS ----
 function shareTextPlain(year){
   const bk=BOOKINGS
-    .filter(b=>!b.isOwner&&(b.arrDate.getFullYear()===year||b.depDate.getFullYear()===year))
+    .filter(b=>b.arrDate.getFullYear()===year||b.depDate.getFullYear()===year)
     .sort((a,b)=>a.arrDate-b.arrDate);
-  const fmt=d=>d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
-  let txt='Villa Corsu -- Planning '+year+'\\n\\n';
-
-
-  if(!bk.length){ txt+='Aucun s\u00e9jour locataire.'; return txt; }
+  const fmtD=d=>d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+  const fmtM=d=>['jan','fev','mar','avr','mai','jun','jul','aou','sep','oct','nov','dec'][d.getMonth()];
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
+  let txt='\uD83C\uDFE0 Villa Corsu -- Planning '+year+'\n';
+  txt+='================================\n';
+  if(!bk.length){ txt+='Aucun s\u00e9jour.'; return txt; }
+  let lastMonth=-1;
   bk.forEach(b=>{
-    txt+=fmt(b.arrDate)+'\u2192 '+fmt(b.depDate)+' | '+b.name+' ('+b.nights+'n, '+b.vis+'p)\\n';
-
+    const m=b.arrDate.getMonth();
+    if(m!==lastMonth){
+      txt+='\n-- '+fmtM(b.arrDate).toUpperCase()+' --\n';
+      lastMonth=m;
+    }
+    const icon=b.isOwner?'\uD83C\uDFE1':'\uD83D\uDC64';
+    const dd=fmtD(b.arrDate)+' > '+fmtD(b.depDate);
+    const info=b.isOwner?'('+b.nights+'n)'+'  ':cap(b.name)+' ('+b.nights+'n, '+b.vis+'p)';
+    txt+=icon+' '+dd+' '+info+'\n';
   });
   return txt.trim();
 }
