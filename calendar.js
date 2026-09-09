@@ -20,7 +20,7 @@ function enrichBookings(raw) {
     ...b,
     arrDate: parseDate(b.arr),
     depDate: parseDate(b.dep),
-    isOwner: b.name.toLowerCase().includes('propriétaire'),
+    isOwner: b.name.toLowerCase().replace(/[\u00e9\u00e8\u00ea]/g,'e').includes('proprietaire') || b.name.toLowerCase().includes('propriétaire') || b.name.toLowerCase().includes('proprio'),
   }));
 }
 
