@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Villa Corsu — Tarifs 2027</title>
+<meta name="claude:search" content="Feuille de calcul de tarifs hebdomadaires 2027 pour une villa de location saisonnière. On règle l'indexation, les frais de ménage, la commission Airbnb, la TVA et l'arrondi, puis le tableau semaine par semaine se recalcule. Aspect tableur sobre, vert et crème.">
+<style>
+:root{--bg:#faf8f3;--card:#fff;--ink:#1f2a24;--mut:#6b7570;--line:#e3dfd3;--acc:#2f6b4f;--acc2:#e8f1ec;--hi:#fff4d6}
+@media(prefers-color-scheme:dark){:root{--bg:#161a18;--card:#1f2522;--ink:#e8ece9;--mut:#9aa6a0;--line:#333c37;--acc:#6fbf97;--acc2:#24332c;--hi:#3a3420}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;padding:16px 20px;margin:0;width:100%}
+h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Villa Corsu — Tarifs 2027</h1>
+<p class="sub">Semaines du samedi au samedi. Modifiez les paramètres ou les loyers de base : tout se recalcule.</p>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+input,select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--acc2);border-radius:8px;padding:10px}.kpi b{display:block;font-size:19px;color:var(--acc)}.kpi span{font-size:12px;color:var(--mut)}
+button{padding:8px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:inherit;cursor:pointer}
+button.alt{background:transparent;color:var(--acc)}
+</style>
+<div class="card"><div class="grid">
+<div><label for="idx">Indexation (%)</label><input id="idx" type="number" step="0.5" value="3"></div>
+<div><label for="men">Frais de ménage (€ / séjour)</label><input id="men" type="number" step="5" value="170"></div>
+<div><label for="com">Commission Airbnb (%)</label><input id="com" type="number" step="0.1" value="15.5"></div>
+<div><label for="tva">TVA sur commission (%)</label><input id="tva" type="number" step="0.1" value="20"></div>
+<div><label for="rnd">Arrondi de la nuitée (€)</label><select id="rnd"><option>1</option><option selected>5</option><option>10</option></select></div>
+</div>
+<p id="eff" style="margin:10px 0 0;color:var(--mut);font-size:13px"></p></div>
+
+<div class="card kpis" id="kpis"></div>
+
+<style>
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1100px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--acc);color:#fff;font-weight:600;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+td.tot{font-weight:700;background:var(--acc2)}td.base input{width:84px;text-align:right;padding:3px 5px}
+tr.peak td{background:var(--hi)}tr.peak td.tot{background:var(--hi)}
+</style>
+<div class="card wrap"><table>
+<thead><tr><th>Semaine</th><th>Loyer de base (€)</th><th>Loyer net indexé</th><th>Nuitée Airbnb</th><th>7 nuits</th><th>+ ménage</th><th>Total client</th><th>Commission TTC</th><th>Votre loyer net</th><th>Marché min</th><th>Marché max</th><th>Position</th><th>Affiché actuel</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button id="copy">Copier en CSV</button><button class="alt" id="reset">Réinitialiser les loyers de base</button></div>
+<p class="sub" id="msg"></p>
+<p class="sub">Loyers de base : moyenne des prix par nuit de 2025-2026 (séjours payants), lissée sur les dates sans historique. Total client = (loyer net + ménage) ÷ (1 − commission × (1 + TVA)). Lignes jaunes : haute saison (≥ 1 600 € de loyer de base). Marché min/max : annonces Airbnb de 3 chambres pour 6 voyageurs autour de Monacia-d'Aullène (prix affichés pour 7 nuits, relevés fin décembre 2026, lissés sur 3 semaines) ; min = entre la médiane des villas sans piscine et le bas des villas avec piscine, max = bas du marché avec piscine (−10 %), jamais moins de min × 1,25. « Affiché actuel » = prix de votre annonce relevé à la même date (— si non affiché).</p>
+
+<script>
+var W=[["2027-03-27", 879, 1000, 1250, 1541], ["2027-04-03", 878, 1100, 1370, 1741], ["2027-04-10", 905, 1180, 1480, 1741], ["2027-04-17", 975, 1190, 1480, 1741], ["2027-04-24", 870, 1230, 1540, 1741], ["2027-05-01", 912, 1330, 1670, 1811], ["2027-05-08", 1054, 1390, 1740, 1751], ["2027-05-15", 1094, 1430, 1790, 1741], ["2027-05-22", 1146, 1450, 1810, 1741], ["2027-05-29", 1175, 1500, 1880, 1799], ["2027-06-05", 1193, 1660, 2080, 0], ["2027-06-12", 1196, 1760, 2210, 0], ["2027-06-19", 1209, 1750, 2190, 1881], ["2027-06-26", 1397, 1820, 2270, 2091], ["2027-07-03", 1656, 2090, 2620, 2271], ["2027-07-10", 1672, 2450, 3060, 2301], ["2027-07-17", 1673, 2720, 3400, 2301], ["2027-07-24", 1735, 2790, 3490, 0], ["2027-07-31", 1768, 2710, 3390, 0], ["2027-08-07", 1764, 2720, 3400, 2301], ["2027-08-14", 1756, 2700, 3370, 2301], ["2027-08-21", 1760, 2510, 3140, 2301], ["2027-08-28", 1324, 2220, 2770, 2301], ["2027-09-04", 1195, 1950, 2440, 2067], ["2027-09-11", 1069, 1840, 2300, 2028], ["2027-09-18", 1059, 1860, 2330, 2028], ["2027-09-25", 992, 1820, 2270, 1951], ["2027-10-02", 862, 1530, 1920, 1831], ["2027-10-09", 869, 1310, 1630, 1811], ["2027-10-16", 828, 1240, 1550, 1811], ["2027-10-23", 801, 1160, 1450, 1811], ["2027-10-30", 746, 1120, 1400, 1661], ["2027-11-06", 659, 1160, 1440, 1601]];
+var $=function(i){return document.getElementById(i)};
+var fmt=function(x){return Math.round(x).toLocaleString('fr-FR')+' €'};
+var dd=function(s,add){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+add);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)};
+var tb=$('tb');
+W.forEach(function(w,i){var tr=document.createElement('tr');tr.id='r'+i;
+ var c0=document.createElement('td');c0.textContent=dd(w[0],0)+' → '+dd(w[0],7);tr.appendChild(c0);
+ var cb=document.createElement('td');cb.className='base';var inp=document.createElement('input');inp.type='number';inp.id='b'+i;inp.value=w[1];inp.addEventListener('input',calc);cb.appendChild(inp);tr.appendChild(cb);
+ for(var k=0;k<11;k++){var c=document.createElement('td');c.id='c'+i+'_'+k;if(k==4)c.className='tot';tr.appendChild(c)}
+ tb.appendChild(tr)});
+function calc(){
+ var idx=+$('idx').value/100,men=+$('men').value,f=+$('com').value/100*(1+(+$('tva').value)/100),st=+$('rnd').value;
+ $('eff').textContent='Commission effective : '+(f*100).toFixed(1).replace('.',',')+' % du total payé par le voyageur (ménage inclus).';
+ var sT=0,sN=0,sC=0,inR=0,csv='Semaine;Loyer base;Loyer net indexe;Nuitee;7 nuits;Menage;Total client;Commission;Loyer net;Marche min;Marche max\n';
+ W.forEach(function(w,i){
+  var b=+$('b'+i).value||0,n0=b*(1+idx),T=(n0+men)/(1-f),P=Math.max(0,Math.round((T-men)/7/st)*st),T2=7*P+men,com=T2*f,net=T2-com-men;
+  var mn=W[i][2],mx=W[i][3],ou=W[i][4],pos=T2<mn?'▼ sous le marché':(T2>mx?'▲ au-dessus':'✓ dans la fourchette');
+  var v=[n0,P,7*P,men,T2,com,net,mn,mx,pos,ou];
+  var f0=[fmt,function(x){return x+' €'},fmt,fmt,fmt,fmt,fmt,fmt,fmt,String,function(x){return x?fmt(x):'—'}];
+  v.forEach(function(x,k){$('c'+i+'_'+k).textContent=f0[k](x)});
+  $('c'+i+'_9').style.color=T2<mn?'#b3541e':(T2>mx?'#b3541e':'#2f6b4f');inR+=(T2>=mn&&T2<=mx)?1:0;
+  $('r'+i).className=b>=1600?'peak':'';
+  sT+=T2;sN+=net;sC+=com;
+  csv+=[tb.rows[i].cells[0].textContent,b,Math.round(n0),P,7*P,men,T2,Math.round(com),Math.round(net),W[i][2],W[i][3]].join(';')+'\n'});
+ $('kpis').innerHTML='';
+ [['Total client (33 sem.)',fmt(sT)],['Votre loyer net',fmt(sN)],['Commission Airbnb',fmt(sC)],['Ménages perçus',fmt(men*W.length)],['Semaines dans la fourchette marché',inR+' / '+W.length]].forEach(function(a){var d=document.createElement('div');d.className='kpi';var b=document.createElement('b');b.textContent=a[1];var s=document.createElement('span');s.textContent=a[0]+(/^(Votre|Total|Commission)/.test(a[0])?' (si tout loué)':'');d.appendChild(b);d.appendChild(s);$('kpis').appendChild(d)});
+ window._csv=csv}
+['idx','men','com','tva','rnd'].forEach(function(i){$(i).addEventListener('input',calc)});
+$('reset').onclick=function(){W.forEach(function(w,i){$('b'+i).value=w[1]});calc()};
+$('copy').onclick=function(){var m=$('msg');try{navigator.clipboard.writeText(window._csv).then(function(){m.textContent='CSV copié : collez-le dans Excel ou Google Sheets.'},function(){m.textContent='Copie refusée par le navigateur.'})}catch(e){m.textContent='Copie impossible ici.'}};
+calc();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
